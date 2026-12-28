@@ -21,6 +21,13 @@ let currentDrawnLayer = null; // Menyimpan layer saat proses menggambar
 let activeFilter = 'all';
 let searchQuery = '';
 
+const customMarkerIcon = L.icon({
+  iconUrl: 'images/Marker-1.png',
+  iconSize: [18, 32],
+  iconAnchor: [9, 32],
+  popupAnchor: [0, -30],
+});
+
 // ==========================================
 // 2. INISIALISASI PETA & BASEMAP
 // ==========================================
@@ -30,8 +37,11 @@ function initMap() {
     zoomControl: false,
   }).setView([-6.401, 106.742], 13);
 
-  // Pindahkan zoom control ke kanan atas
-  L.control.zoom({ position: 'topright' }).addTo(map);
+  // ZoomBar (extended zoom control dengan Home + Zoom-to-Area)
+  const zoomBar = new L.Control.ZoomBar({
+    position: 'topright',
+  });
+  map.addControl(zoomBar);
 
   // Basemap Providers
   const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -52,18 +62,7 @@ function initMap() {
   // Default basemap: OpenStreetMap
   osm.addTo(map);
 
-  // Layer switcher basemap di kanan atas
-  const baseMaps = {
-    'OpenStreetMap (Standar)': osm,
-    'Satelit (Esri World Imagery)': esriSatellite,
-    'CartoDB Positron (Terang)': cartoLight,
-  };
-  L.control.layers(baseMaps, null, { position: 'topright' }).addTo(map);
-
-  // Skala Peta
-  L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
-
-  // Layer groups untuk data PostGIS
+  // Layer groups untuk data PostGIS (harus dibuat sebelum GroupedLayers)
   layerTitik = L.geoJSON(null, {
     pointToLayer: createPointMarker,
     onEachFeature: bindFeaturePopup,
@@ -88,6 +87,82 @@ function initMap() {
     },
     onEachFeature: bindFeaturePopup,
   }).addTo(map);
+
+  // Grouped Layer Control (Basemap + Overlay Digitasi PostGIS)
+  const baseMaps = {
+    'OpenStreetMap (Standar)': osm,
+    'Satelit (Esri World Imagery)': esriSatellite,
+    'CartoDB Positron (Terang)': cartoLight,
+  };
+
+  const groupedOverlays = {
+    'Digitasi Spasial (PostGIS)': {
+      'Titik (Point)': layerTitik,
+      'Garis (Polyline)': layerGaris,
+      'Poligon (Polygon)': layerPoligon,
+    },
+  };
+
+  L.control.groupedLayers(baseMaps, groupedOverlays, {
+    position: 'topright',
+    groupCheckboxes: true,
+    collapsed: true,
+  }).addTo(map);
+
+  // Sinkronisasi 2 arah antara GroupedLayers & Sidebar checkboxes
+  map.on('overlayadd', (e) => {
+    syncSidebarCheckbox(e.layer, true);
+  });
+
+  map.on('overlayremove', (e) => {
+    syncSidebarCheckbox(e.layer, false);
+  });
+
+  // Skala Peta
+  L.control.scale({ imperial: false, position: 'bottomleft' }).addTo(map);
+
+  // Kontrol Koordinat interaktif di bottomleft
+  L.control.coordinates({
+    position: 'bottomleft',
+    decimals: 6,
+    labelTemplateLat: 'Lat: {y}',
+    labelTemplateLng: 'Lng: {x}',
+    enableUserInput: true,
+    useDMS: false,
+    useLatLngOrder: true,
+    centerUserCoordinates: true,
+    markerType: L.marker,
+    markerProps: { icon: customMarkerIcon },
+  }).addTo(map);
+
+  // Legenda Peta (collapsible di bottomleft)
+  L.control.Legend({
+    position: 'bottomleft',
+    title: 'Legenda Peta',
+    collapsed: true,
+    symbolWidth: 20,
+    symbolHeight: 20,
+    opacity: 0.95,
+    legends: [
+      { label: 'Digitasi Titik (PostGIS)', type: 'circle', radius: 6, color: '#ffffff', fillColor: '#531c1cff', fillOpacity: 0.9, weight: 2 },
+      { label: 'Digitasi Garis (PostGIS)', type: 'polyline', color: '#f59e0b', weight: 3 },
+      { label: 'Digitasi Poligon (PostGIS)', type: 'rectangle', color: '#10b981', fillColor: '#10b981', fillOpacity: 0.35, weight: 2 },
+    ],
+  }).addTo(map);
+
+  // MiniMap (peta kecil overview di bottomright)
+  const miniMapLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+  });
+  const miniMap = new L.Control.MiniMap(miniMapLayer, {
+    position: 'bottomright',
+    toggleDisplay: true,
+    minimized: false,
+    width: 140,
+    height: 140,
+    zoomLevelOffset: -5,
+  });
+  map.addControl(miniMap);
 
   // Event HUD Koordinat & Zoom
   map.on('mousemove', (e) => {
@@ -372,12 +447,43 @@ function updateStatsUI() {
   document.getElementById('count-garis').innerText = countGaris;
   document.getElementById('count-poligon').innerText = countPoligon;
 
+  const heroTotal = document.getElementById('hero-total-count');
+  if (heroTotal) heroTotal.innerText = total;
+
+  const factTotal = document.getElementById('fact-total');
+  if (factTotal) factTotal.innerText = total;
+
   document.getElementById('badge-count-titik').innerText = countTitik;
   document.getElementById('badge-count-garis').innerText = countGaris;
   document.getElementById('badge-count-poligon').innerText = countPoligon;
 
   document.getElementById('tab-total-count').innerText = total;
 }
+
+// Fokus dari Galeri Survei ke Peta
+function focusSurveyLocation(keyword) {
+  const workspaceEl = document.getElementById('workspace');
+  if (workspaceEl) {
+    workspaceEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  const allFeatures = [
+    ...rawFeatures.titik,
+    ...rawFeatures.garis,
+    ...rawFeatures.poligon,
+  ];
+  const match = allFeatures.find((f) =>
+    (f.properties && f.properties.nama || '').toLowerCase().includes(keyword.toLowerCase())
+  );
+
+  if (match) {
+    setTimeout(() => {
+      map.invalidateSize();
+      zoomToFeature(match);
+    }, 450);
+  }
+}
+window.focusSurveyLocation = focusSurveyLocation;
 
 // Render Daftar Objek di Tab "Data"
 function renderFeatureList() {
@@ -655,7 +761,22 @@ function escapeHtml(text) {
 }
 
 // ==========================================
-// 9. STARTUP BOOTSTRAP
+// 9. SINKRONISASI SIDEBAR CHECKBOX
+// ==========================================
+function syncSidebarCheckbox(layer, isChecked) {
+  let checkboxId = null;
+  if (layer === layerTitik) checkboxId = 'toggle-layer-titik';
+  else if (layer === layerGaris) checkboxId = 'toggle-layer-garis';
+  else if (layer === layerPoligon) checkboxId = 'toggle-layer-poligon';
+
+  if (checkboxId) {
+    const cb = document.getElementById(checkboxId);
+    if (cb) cb.checked = isChecked;
+  }
+}
+
+// ==========================================
+// 10. STARTUP BOOTSTRAP
 // ==========================================
 document.addEventListener('DOMContentLoaded', async () => {
   initMap();

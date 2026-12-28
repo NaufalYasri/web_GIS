@@ -1,178 +1,421 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WebGIS Digitasi Spasial - APSIG (PostGIS & QGIS)</title>
-  
-  <!-- Google Fonts: Inter -->
+  <title>BojongsariGIS • WebGIS Digitasi Spasial (PostGIS & QGIS)</title>
+
+  <!-- Google Fonts: Poppins & Rajdhani (Gaya Template Mind) + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap"
+    rel="stylesheet">
+
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
+
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  
+
   <!-- Leaflet-Geoman CSS -->
   <link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css" />
-  
+
+  <!-- Plugin Leaflet Lokal (ZoomBar, Coordinates, MiniMap, GroupedLayerControl, Legend) -->
+  <link rel="stylesheet" href="plugins/leaflet/L.Control.ZoomBar.css" />
+  <link rel="stylesheet" href="plugins/leaflet/Control.Coordinates.css" />
+  <link rel="stylesheet" href="plugins/leaflet/Control.MiniMap.css" />
+  <link rel="stylesheet" href="plugins/leaflet/leaflet.groupedlayercontrol.css" />
+  <link rel="stylesheet" href="plugins/leaflet/leaflet.legend.css" />
+
   <!-- Custom CSS -->
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-  <!-- Top Navigation Header -->
-  <header class="app-header">
-    <div class="header-left">
-      <button id="toggle-sidebar-btn" class="icon-btn" title="Toggle Sidebar">
-        <i class="fa-solid fa-bars"></i>
-      </button>
-      <div class="app-brand">
-        <i class="fa-solid fa-map-location-dot brand-icon"></i>
-        <div>
-          <h1>WebGIS Digitasi Spasial</h1>
-          <p class="subtitle">APSIG • PostgreSQL / PostGIS ⇄ QGIS Desktop</p>
+  <!-- ================= HEADER / NAVBAR (Gaya Mind) ================= -->
+  <header class="mind-header" id="home">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-logo">
+          <i class="fa-solid fa-earth-asia"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">BOJONGSARI<span class="accent-teal">GIS</span></span>
+          <span class="brand-sub">WebGIS Digitasi • PostGIS ⇄ QGIS</span>
         </div>
       </div>
+
+      <nav class="main-nav" id="main-nav">
+        <ul>
+          <li><a href="#home" class="nav-link active">Beranda</a></li>
+          <li><a href="#workspace" class="nav-link">Peta Digitasi</a></li>
+          <li><a href="#fakta" class="nav-link">Statistik</a></li>
+          <li><a href="#galeri" class="nav-link">Galeri Survei</a></li>
+          <li><a href="#tentang" class="nav-link">Tentang</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <div class="connection-status" id="conn-status" title="Status koneksi database PostGIS">
+          <span class="status-indicator loading"></span>
+          <span class="status-text" id="conn-text">Memeriksa DB...</span>
+        </div>
+        <button id="btn-qgis-guide" class="btn-mind-outline" title="Panduan menyambungkan ke QGIS">
+          <i class="fa-solid fa-desktop"></i> <span>Sambung QGIS</span>
+        </button>
+        <button id="btn-refresh" class="icon-btn" title="Refresh Data dari PostGIS">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+      </div>
     </div>
 
-    <div class="header-center">
-      <div class="stat-badge" id="badge-titik">
-        <span class="dot dot-point"></span>
-        <span class="stat-label">Titik:</span>
-        <span class="stat-value" id="count-titik">0</span>
-      </div>
-      <div class="stat-badge" id="badge-garis">
-        <span class="dot dot-line"></span>
-        <span class="stat-label">Garis:</span>
-        <span class="stat-value" id="count-garis">0</span>
-      </div>
-      <div class="stat-badge" id="badge-poligon">
-        <span class="dot dot-polygon"></span>
-        <span class="stat-label">Poligon:</span>
-        <span class="stat-value" id="count-poligon">0</span>
-      </div>
-    </div>
+    <!-- ================= HERO BANNER (Gaya Slider Mind) ================= -->
+    <section class="hero-section">
+      <div class="hero-container">
+        <div class="hero-text">
+          <span class="hero-pill">
+            <i class="fa-solid fa-satellite-dish"></i> APSIG • Kecamatan Bojongsari, Kota Depok
+          </span>
+          <h1>
+            Digitasi Peta Spasial <span class="accent-yellow">Terintegrasi</span> PostGIS & QGIS
+          </h1>
+          <p>
+            Platform WebGIS interaktif untuk digitasi objek <strong>Titik, Garis, dan Poligon</strong> lengkap dengan
+            foto survei lapangan yang tersinkronisasi langsung ke PostgreSQL/PostGIS dan QGIS Desktop.
+          </p>
+          <div class="hero-cta">
+            <a href="#workspace" class="btn-mind-primary">
+              <i class="fa-solid fa-draw-polygon"></i> Mulai Digitasi Sekarang
+            </a>
+            <a href="#galeri" class="btn-mind-secondary">
+              <i class="fa-solid fa-images"></i> Lihat 13 Lokasi Survei
+            </a>
+          </div>
+        </div>
 
-    <div class="header-right">
-      <div class="connection-status" id="conn-status" title="Status koneksi database PostGIS">
-        <span class="status-indicator loading"></span>
-        <span class="status-text" id="conn-text">Memeriksa Database...</span>
+        <div class="hero-visual">
+          <div class="hero-card-stack">
+            <div class="hero-preview-card main-preview">
+              <img src="/uploads/survey/alun_alun_depok.jpg" alt="Alun-Alun Kota Depok">
+              <div class="preview-caption">
+                <span class="preview-tag">Titik Survei #01</span>
+                <strong>Taman Alun-Alun & Hutan Kota Depok</strong>
+                <small><i class="fa-solid fa-location-dot"></i> -6.389838, 106.752294</small>
+              </div>
+            </div>
+            <div class="hero-floating-stat">
+              <i class="fa-solid fa-database"></i>
+              <div>
+                <strong id="hero-total-count">0</strong>
+                <span>Objek Tersimpan di PostGIS</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <button id="btn-qgis-guide" class="btn-primary-outline" title="Panduan menyambungkan ke QGIS">
-        <i class="fa-solid fa-desktop"></i> Sambung ke QGIS
-      </button>
-      <button id="btn-refresh" class="icon-btn" title="Refresh Data dari PostGIS">
-        <i class="fa-solid fa-rotate"></i>
-      </button>
-    </div>
+    </section>
   </header>
 
-  <!-- Main Container -->
-  <div class="main-container">
-    <!-- Left Sidebar -->
-    <aside class="sidebar" id="sidebar">
-      <!-- Tab Controls -->
-      <div class="sidebar-tabs">
-        <button class="tab-btn active" data-tab="tab-layers">
-          <i class="fa-solid fa-layer-group"></i> Layer
+  <!-- ================= FAKTA & STATISTIK SPASIAL (Gaya Important Facts Mind) ================= -->
+  <section id="fakta" class="facts-section">
+    <div class="section-container">
+      <div class="titlepage">
+        <h2>Statistik Data <strong class="accent-teal">Spasial Real-Time</strong></h2>
+        <span>Ringkasan objek hasil digitasi kombinasi dan survei lapangan yang tersimpan aktif di database
+          PostGIS.</span>
+      </div>
+    </div>
+    <div class="facts-bar">
+      <div class="facts-grid">
+        <div class="fact-box">
+          <div class="fact-icon point"><i class="fa-solid fa-location-dot"></i></div>
+          <h3 id="count-titik">0</h3>
+          <span>Digitasi Titik (Point)</span>
+        </div>
+        <div class="fact-box">
+          <div class="fact-icon line"><i class="fa-solid fa-route"></i></div>
+          <h3 id="count-garis">0</h3>
+          <span>Digitasi Garis (Polyline)</span>
+        </div>
+        <div class="fact-box">
+          <div class="fact-icon polygon"><i class="fa-solid fa-draw-polygon"></i></div>
+          <h3 id="count-poligon">0</h3>
+          <span>Digitasi Poligon (Polygon)</span>
+        </div>
+        <div class="fact-box">
+          <div class="fact-icon total"><i class="fa-solid fa-layer-group"></i></div>
+          <h3 id="fact-total">0</h3>
+          <span>Total Fitur PostGIS</span>
+        </div>
+        <div class="fact-box">
+          <div class="fact-icon qgis"><i class="fa-solid fa-desktop"></i></div>
+          <h3>EPSG:4326</h3>
+          <span>WGS 84 • Sinkron QGIS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WORKSPACE PETA DIGITASI INTERAKTIF ================= -->
+  <section id="workspace" class="workspace-section">
+    <div class="section-container">
+      <div class="workspace-header-bar">
+        <div>
+          <h2>Workspace <strong class="accent-teal">Peta Digitasi</strong></h2>
+          <p>Gambar titik, garis, atau poligon menggunakan toolbar di sisi kiri peta. Data otomatis masuk ke PostGIS.
+          </p>
+        </div>
+        <div class="workspace-tools">
+          <button id="toggle-sidebar-btn" class="btn-tool" title="Tampilkan / Sembunyikan Panel Layer">
+            <i class="fa-solid fa-bars"></i> Panel Layer & Data
+          </button>
+        </div>
+      </div>
+
+      <div class="main-container">
+        <!-- Left Sidebar -->
+        <aside class="sidebar" id="sidebar">
+          <!-- Tab Controls -->
+          <div class="sidebar-tabs">
+            <button class="tab-btn active" data-tab="tab-layers">
+              <i class="fa-solid fa-layer-group"></i> Layer
+            </button>
+            <button class="tab-btn" data-tab="tab-list">
+              <i class="fa-solid fa-list-ul"></i> Data (<span id="tab-total-count">0</span>)
+            </button>
+          </div>
+
+          <!-- Tab Content: Layers -->
+          <div class="tab-content active" id="tab-layers">
+            <div class="sidebar-section">
+              <h3 class="section-title">Kontrol Layer Spasial</h3>
+              <p class="section-desc">Aktifkan atau sembunyikan layer hasil digitasi yang tersimpan di PostGIS.</p>
+
+              <div class="layer-item">
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="toggle-layer-titik" checked>
+                  <span class="checkmark"></span>
+                  <span class="layer-symbol symbol-point"></span>
+                  <span class="layer-name">Digitasi Titik (Point)</span>
+                </label>
+                <span class="layer-count" id="badge-count-titik">0</span>
+              </div>
+
+              <div class="layer-item">
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="toggle-layer-garis" checked>
+                  <span class="checkmark"></span>
+                  <span class="layer-symbol symbol-line"></span>
+                  <span class="layer-name">Digitasi Garis (Polyline)</span>
+                </label>
+                <span class="layer-count" id="badge-count-garis">0</span>
+              </div>
+
+              <div class="layer-item">
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="toggle-layer-poligon" checked>
+                  <span class="checkmark"></span>
+                  <span class="layer-symbol symbol-polygon"></span>
+                  <span class="layer-name">Digitasi Poligon (Polygon)</span>
+                </label>
+                <span class="layer-count" id="badge-count-poligon">0</span>
+              </div>
+            </div>
+
+            <div class="sidebar-section quick-guide">
+              <h3 class="section-title"><i class="fa-solid fa-draw-polygon"></i> Cara Melakukan Digitasi</h3>
+              <ol class="guide-steps">
+                <li>Gunakan <strong>toolbar di sisi kiri peta</strong>.</li>
+                <li>Pilih ikon <strong>Titik</strong> <i class="fa-solid fa-location-dot"></i>, <strong>Garis</strong>
+                  <i class="fa-solid fa-route"></i>, atau <strong>Poligon</strong> <i
+                    class="fa-solid fa-draw-polygon"></i>.
+                </li>
+                <li>Klik di peta untuk menggambar (klik ganda / klik titik awal untuk mengakhiri garis/poligon).</li>
+                <li>Formulir penyimpanan muncul otomatis. Isi nama, kategori, dan klik <strong>Simpan</strong>!</li>
+                <li>Data langsung tersimpan di PostGIS dan otomatis tampil di <strong>QGIS</strong>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Tab Content: Data List -->
+          <div class="tab-content" id="tab-list">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="input-search" placeholder="Cari nama atau kategori...">
+            </div>
+
+            <div class="filter-pills">
+              <button class="pill active" data-filter="all">Semua</button>
+              <button class="pill" data-filter="titik">Titik</button>
+              <button class="pill" data-filter="garis">Garis</button>
+              <button class="pill" data-filter="poligon">Poligon</button>
+            </div>
+
+            <div class="feature-list" id="feature-list-container">
+              <div class="empty-state">
+                <i class="fa-solid fa-map"></i>
+                <p>Belum ada data digitasi.</p>
+                <small>Mulai gambar objek di peta untuk menambahkan data.</small>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Map View -->
+        <main class="map-view">
+          <div id="map"></div>
+
+          <!-- Coordinate & Zoom HUD -->
+          <div class="map-hud">
+            <span id="hud-coords">Lat: -6.401000, Lng: 106.742000</span>
+            <span class="separator">|</span>
+            <span id="hud-zoom">Zoom: 13</span>
+          </div>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GALERI OBJEK SURVEI (Gaya Courses Grid Mind) ================= -->
+  <section id="galeri" class="gallery-section">
+    <div class="gallery-container">
+      <div class="gallery-grid-wrap">
+        <div class="gallery-cards">
+          <div class="gallery-card" onclick="focusSurveyLocation('Alun-Alun')">
+            <img src="/uploads/survey/alun_alun_depok.jpg" alt="Taman Alun-Alun dan Hutan Kota Depok">
+            <div class="gallery-overlay">
+              <span class="tag">Ruang Terbuka Hijau</span>
+              <h3>Alun-Alun Kota Depok</h3>
+              <p>Jl. Ali Andong No.17, Bojongsari Lama. Klik untuk lihat titiknya di peta.</p>
+            </div>
+          </div>
+
+          <div class="gallery-card" onclick="focusSurveyLocation('Puskesmas Duren Seribu')">
+            <img src="/uploads/survey/puskesmas_duren_seribu.jpg" alt="Puskesmas Duren Seribu">
+            <div class="gallery-overlay">
+              <span class="tag">Fasilitas Kesehatan</span>
+              <h3>Puskesmas Duren Seribu</h3>
+              <p>Jl. Delima No.6, Duren Seribu. Klik untuk zoom ke lokasi survei.</p>
+            </div>
+          </div>
+
+          <div class="gallery-card" onclick="focusSurveyLocation('Curug')">
+            <img src="/uploads/survey/kelurahan_curug.jpg" alt="Kantor Kelurahan Curug">
+            <div class="gallery-overlay">
+              <span class="tag">Fasilitas Pemerintahan</span>
+              <h3>Kantor Kelurahan Curug</h3>
+              <p>Jl. Raya Curug, Kec. Bojongsari. Klik untuk melihat detail & koordinat.</p>
+            </div>
+          </div>
+
+          <div class="gallery-card" onclick="focusSurveyLocation('Serua')">
+            <img src="/uploads/survey/taman_serua.jpg" alt="Taman Kelurahan Serua">
+            <div class="gallery-overlay">
+              <span class="tag">Ruang Terbuka Hijau</span>
+              <h3>Taman Kelurahan Serua</h3>
+              <p>Jl. H. Hanafi No.1, Serua. Klik untuk fokus pada peta digitasi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-info">
+        <div class="titlepage left-align">
+          <h2>Sorotan <strong class="accent-teal">Survei Lapangan</strong></h2>
+        </div>
+        <p>
+          Sebanyak <strong>13 titik fasilitas publik</strong> di Kecamatan Bojongsari, Kota Depok telah didokumentasikan
+          langsung di lapangan lengkap dengan koordinat GPS (Timemark Verified) dan foto lokasi.
+        </p>
+        <p>
+          Setiap objek terhubung ke database spasial <strong>PostGIS</strong> bersama digitasi garis jalan protokol
+          serta poligon tapak kawasan sehingga siap dianalisis lebih lanjut di <strong>QGIS Desktop</strong>.
+        </p>
+        <a href="#workspace" class="btn-mind-primary">
+          <i class="fa-solid fa-map-location-dot"></i> Jelajahi Semua di Peta
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TENTANG & INTEGRASI QGIS (Gaya About + Make Mind) ================= -->
+  <section id="tentang" class="about-section">
+    <div class="section-container about-grid">
+      <div class="about-text">
+        <div class="titlepage left-align">
+          <h2>Tentang <strong class="accent-teal">Arsitektur Sistem</strong></h2>
+        </div>
+        <p>
+          Aplikasi ini dibangun untuk kebutuhan mata kuliah <strong>APSIG (Analisis & Perancangan Sistem Informasi
+            Geografis)</strong> dengan alur kerja standar WebGIS modern:
+        </p>
+        <ul class="arch-list">
+          <li><i class="fa-solid fa-circle-check"></i> <strong>Frontend Peta:</strong> Leaflet.js & Leaflet-Geoman
+            dengan basemap OSM & Satelit Esri.</li>
+          <li><i class="fa-solid fa-circle-check"></i> <strong>Backend API:</strong> Node.js + Express untuk CRUD
+            GeoJSON dan kalkulasi panjang/luas otomatis.</li>
+          <li><i class="fa-solid fa-circle-check"></i> <strong>Database Spasial:</strong> PostgreSQL 17 + PostGIS 3.6
+            dengan spatial index GIST (SRID 4326).</li>
+          <li><i class="fa-solid fa-circle-check"></i> <strong>Desktop GIS:</strong> Terhubung langsung ke QGIS 3.34
+            secara real-time.</li>
+        </ul>
+        <button class="btn-mind-primary" onclick="document.getElementById('btn-qgis-guide').click()">
+          <i class="fa-solid fa-desktop"></i> Buka Panduan Koneksi QGIS
         </button>
-        <button class="tab-btn" data-tab="tab-list">
-          <i class="fa-solid fa-list-ul"></i> Data (<span id="tab-total-count">0</span>)
-        </button>
       </div>
 
-      <!-- Tab Content: Layers -->
-      <div class="tab-content active" id="tab-layers">
-        <div class="sidebar-section">
-          <h3 class="section-title">Kontrol Layer Spasial</h3>
-          <p class="section-desc">Aktifkan atau sembunyikan layer hasil digitasi yang tersimpan di PostGIS.</p>
-          
-          <div class="layer-item">
-            <label class="custom-checkbox">
-              <input type="checkbox" id="toggle-layer-titik" checked>
-              <span class="checkmark"></span>
-              <span class="layer-symbol symbol-point"></span>
-              <span class="layer-name">Digitasi Titik (Point)</span>
-            </label>
-            <span class="layer-count" id="badge-count-titik">0</span>
-          </div>
-
-          <div class="layer-item">
-            <label class="custom-checkbox">
-              <input type="checkbox" id="toggle-layer-garis" checked>
-              <span class="checkmark"></span>
-              <span class="layer-symbol symbol-line"></span>
-              <span class="layer-name">Digitasi Garis (Polyline)</span>
-            </label>
-            <span class="layer-count" id="badge-count-garis">0</span>
-          </div>
-
-          <div class="layer-item">
-            <label class="custom-checkbox">
-              <input type="checkbox" id="toggle-layer-poligon" checked>
-              <span class="checkmark"></span>
-              <span class="layer-symbol symbol-polygon"></span>
-              <span class="layer-name">Digitasi Poligon (Polygon)</span>
-            </label>
-            <span class="layer-count" id="badge-count-poligon">0</span>
-          </div>
-        </div>
-
-        <div class="sidebar-section quick-guide">
-          <h3 class="section-title"><i class="fa-solid fa-draw-polygon"></i> Cara Melakukan Digitasi</h3>
-          <ol class="guide-steps">
-            <li>Gunakan <strong>toolbar di sisi kiri peta</strong>.</li>
-            <li>Pilih ikon <strong>Titik</strong> <i class="fa-solid fa-location-dot"></i>, <strong>Garis</strong> <i class="fa-solid fa-route"></i>, atau <strong>Poligon</strong> <i class="fa-solid fa-draw-polygon"></i>.</li>
-            <li>Klik di peta untuk menggambar (klik ganda / klik titik awal untuk mengakhiri garis/poligon).</li>
-            <li>Formulir penyimpanan akan muncul otomatis. Isi nama, kategori, dan klik <strong>Simpan</strong>!</li>
-            <li>Data langsung tersimpan di PostGIS dan dapat langsung dilihat di <strong>QGIS</strong>!</li>
-          </ol>
-        </div>
-      </div>
-
-      <!-- Tab Content: Data List -->
-      <div class="tab-content" id="tab-list">
-        <div class="search-box">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="input-search" placeholder="Cari nama atau kategori...">
-        </div>
-
-        <div class="filter-pills">
-          <button class="pill active" data-filter="all">Semua</button>
-          <button class="pill" data-filter="titik">Titik</button>
-          <button class="pill" data-filter="garis">Garis</button>
-          <button class="pill" data-filter="poligon">Poligon</button>
-        </div>
-
-        <div class="feature-list" id="feature-list-container">
-          <!-- Dynamic feature items will be rendered here -->
-          <div class="empty-state">
-            <i class="fa-solid fa-map"></i>
-            <p>Belum ada data digitasi.</p>
-            <small>Mulai gambar objek di peta untuk menambahkan data.</small>
+      <div class="about-visual">
+        <div class="about-card">
+          <img src="/uploads/survey/kelurahan_duren_mekar.jpg" alt="Kantor Kelurahan Duren Mekar">
+          <div class="about-card-footer">
+            <span><i class="fa-solid fa-camera"></i> Dokumentasi Survei Bojongsari</span>
+            <span>SRID 4326 • WGS84</span>
           </div>
         </div>
       </div>
-    </aside>
+    </div>
+  </section>
 
-    <!-- Map View -->
-    <main class="map-view">
-      <div id="map"></div>
-      
-      <!-- Coordinate & Zoom HUD -->
-      <div class="map-hud">
-        <span id="hud-coords">Lat: 0.000000, Lng: 0.000000</span>
-        <span class="separator">|</span>
-        <span id="hud-zoom">Zoom: 13</span>
+  <!-- ================= FOOTER (Gaya Footer Mind) ================= -->
+  <footer class="mind-footer">
+    <div class="section-container footer-grid">
+      <div class="footer-col">
+        <h3>BojongsariGIS</h3>
+        <p class="footer-desc">
+          Sistem Informasi Geografis Digitasi Spasial Kombinasi (Point, Line, Polygon) terintegrasi PostGIS dan QGIS
+          Desktop.
+        </p>
       </div>
-    </main>
-  </div>
 
-  <!-- Modal: Simpan Objek Digitasi -->
+      <div class="footer-col">
+        <h4>Navigasi</h4>
+        <ul>
+          <li><a href="#home">Beranda</a></li>
+          <li><a href="#workspace">Peta Digitasi</a></li>
+          <li><a href="#fakta">Statistik Spasial</a></li>
+          <li><a href="#galeri">Galeri Survei</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Informasi Teknis</h4>
+        <ul>
+          <li><span>Database: <code>webgis_digitasi</code></span></li>
+          <li><span>Tabel: <code>digitasi_titik, garis, poligon</code></span></li>
+          <li><span>Proyeksi: <code>WGS 84 (EPSG:4326)</code></span></li>
+          <li><span>Wilayah: Kec. Bojongsari, Kota Depok</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 BojongsariGIS • Proyek WebGIS APSIG (PostgreSQL/PostGIS ⇄ QGIS)</p>
+    </div>
+  </footer>
+
+  <!-- ================= MODAL: SIMPAN OBJEK DIGITASI ================= -->
   <div class="modal-backdrop" id="modal-save-feature">
     <div class="modal-box">
       <div class="modal-header">
@@ -187,32 +430,34 @@
         <div class="modal-body">
           <div class="form-group">
             <label for="input-nama">Nama Objek <span class="required">*</span></label>
-            <input type="text" id="input-nama" class="form-control" placeholder="Contoh: Gedung Rektorat, Jalan Merdeka..." required autofocus>
+            <input type="text" id="input-nama" class="form-control"
+              placeholder="Contoh: Gedung Kelurahan, Jalan Raya..." required autofocus>
           </div>
 
           <div class="form-group">
             <label for="input-kategori">Kategori</label>
-            <input list="kategori-suggestions" id="input-kategori" class="form-control" placeholder="Pilih atau ketik kategori baru...">
+            <input list="kategori-suggestions" id="input-kategori" class="form-control"
+              placeholder="Pilih atau ketik kategori baru...">
             <datalist id="kategori-suggestions">
               <option value="Fasilitas Pendidikan">
               <option value="Fasilitas Kesehatan">
-              <option value="Fasilitas Umum">
+              <option value="Fasilitas Pemerintahan">
+              <option value="Fasilitas Peribadatan">
+              <option value="Fasilitas Transportasi">
               <option value="Jalan Arteri">
               <option value="Jalan Lokal">
               <option value="Bangunan Gedung">
               <option value="Permukiman">
               <option value="Ruang Terbuka Hijau">
-              <option value="Lahan Pertanian">
-              <option value="Danau / Perairan">
             </datalist>
           </div>
 
           <div class="form-group">
-            <label for="input-keterangan">Keterangan / Deskripsi</label>
-            <textarea id="input-keterangan" class="form-control" rows="3" placeholder="Informasi tambahan terkait objek spasial ini..."></textarea>
+            <label for="input-keterangan">Keterangan / Alamat</label>
+            <textarea id="input-keterangan" class="form-control" rows="3"
+              placeholder="Informasi tambahan terkait objek spasial ini..."></textarea>
           </div>
 
-          <!-- Geometri preview info -->
           <div class="geom-meta-card" id="geom-meta-card">
             <div class="geom-meta-item">
               <span class="meta-label">Geometri:</span>
@@ -235,7 +480,7 @@
     </div>
   </div>
 
-  <!-- Modal: Panduan QGIS -->
+  <!-- ================= MODAL: PANDUAN QGIS ================= -->
   <div class="modal-backdrop" id="modal-qgis-guide">
     <div class="modal-box modal-lg">
       <div class="modal-header">
@@ -246,13 +491,16 @@
         <button class="modal-close-btn" id="btn-close-qgis-guide">&times;</button>
       </div>
       <div class="modal-body qgis-guide-content">
-        <p>Semua objek yang kamu digitasi di web ini langsung tersimpan ke database <strong>PostGIS</strong>. Ikuti langkah mudah berikut untuk membukanya di QGIS:</p>
+        <p>Semua objek yang kamu digitasi di web ini langsung tersimpan ke database <strong>PostGIS</strong>. Ikuti
+          langkah mudah berikut untuk membukanya di QGIS:</p>
 
         <div class="qgis-step">
           <span class="step-num">1</span>
           <div>
             <h4>Buka QGIS & Tambah Koneksi PostGIS</h4>
-            <p>Di panel sebelah kiri QGIS (<strong>Browser Panel</strong>), cari item <strong>PostGIS</strong>, lalu <strong>klik kanan</strong> &rarr; pilih <strong>New Connection...</strong></p>
+            <p>Di panel sebelah kiri QGIS (<strong>Browser Panel</strong>), cari item <strong>PostGIS</strong>, lalu
+              <strong>klik kanan</strong> &rarr; pilih <strong>New Connection...</strong>
+            </p>
           </div>
         </div>
 
@@ -265,9 +513,11 @@
               <div class="param-row"><span class="pk">Host:</span> <span class="pv">localhost</span></div>
               <div class="param-row"><span class="pk">Port:</span> <span class="pv">5432</span></div>
               <div class="param-row"><span class="pk">Database:</span> <span class="pv">webgis_digitasi</span></div>
-              <div class="param-row"><span class="pk">Authentication:</span> <span class="pv">Basic (User: postgres, Password: [password anda])</span></div>
+              <div class="param-row"><span class="pk">Authentication:</span> <span class="pv">Basic (User: postgres,
+                  Password: [password anda])</span></div>
             </div>
-            <p class="param-tip"><i class="fa-solid fa-circle-info"></i> Klik <strong>Test Connection</strong>. Jika muncul centang hijau <em>"Connection was successful"</em>, klik <strong>OK</strong>.</p>
+            <p class="param-tip"><i class="fa-solid fa-circle-info"></i> Klik <strong>Test Connection</strong>. Jika
+              muncul centang hijau <em>"Connection was successful"</em>, klik <strong>OK</strong>.</p>
           </div>
         </div>
 
@@ -279,7 +529,9 @@
               <br>• <code>digitasi_titik</code>
               <br>• <code>digitasi_garis</code>
               <br>• <code>digitasi_poligon</code>
-              <br>Cukup <strong>klik ganda</strong> atau <strong>drag & drop</strong> layer tersebut ke Layers Panel QGIS!</p>
+              <br>Cukup <strong>klik ganda</strong> atau <strong>drag & drop</strong> layer tersebut ke Layers Panel
+              QGIS!
+            </p>
           </div>
         </div>
 
@@ -288,9 +540,12 @@
           <div>
             <h4>Tips Real-time Auto Refresh di QGIS!</h4>
             <p>Agar saat kamu menggambar di web, QGIS otomatis mengupdate petanya tanpa perlu klik reload manual:
-              <br>1. Klik kanan pada layer di QGIS &rarr; <strong>Properties</strong> &rarr; tab <strong>Rendering</strong>.
-              <br>2. Centang <strong>"Refresh layer at interval (seconds)"</strong> dan masukkan <strong>2</strong> detik.
-              <br>3. Sekarang QGIS kamu otomatis sinkron secara langsung dengan Web Digitasi!</p>
+              <br>1. Klik kanan pada layer di QGIS &rarr; <strong>Properties</strong> &rarr; tab
+              <strong>Rendering</strong>.
+              <br>2. Centang <strong>"Refresh layer at interval (seconds)"</strong> dan masukkan <strong>2</strong>
+              detik.
+              <br>3. Sekarang QGIS kamu otomatis sinkron secara langsung dengan Web Digitasi!
+            </p>
           </div>
         </div>
       </div>
@@ -305,12 +560,19 @@
 
   <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  
+
   <!-- Leaflet-Geoman JS -->
   <script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.js"></script>
-  
+
+  <!-- Plugin Leaflet Lokal -->
+  <script src="plugins/leaflet/L.Control.ZoomBar.js"></script>
+  <script src="plugins/leaflet/Control.Coordinates.js"></script>
+  <script src="plugins/leaflet/Control.MiniMap.js"></script>
+  <script src="plugins/leaflet/leaflet.groupedlayercontrol.js"></script>
+  <script src="plugins/leaflet/leaflet.legend.js"></script>
+
   <!-- App JS -->
   <script src="app.js"></script>
 </body>
-</html>
 
+</html>
