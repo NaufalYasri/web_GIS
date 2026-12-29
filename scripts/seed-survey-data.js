@@ -1,5 +1,6 @@
 require('dotenv').config();
 const { Client } = require('pg');
+const { pgConfig } = require('../database');
 
 const surveyPoints = [
   {
@@ -193,13 +194,7 @@ const samplePolygons = [
 ];
 
 async function seedData() {
-  const client = new Client({
-    host: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '5432', 10),
-    database: process.env.DB_NAME || 'webgis_digitasi',
-    user: process.env.DB_USER || 'postgres',
-    password: process.env.DB_PASSWORD || '',
-  });
+  const client = new Client(pgConfig);
 
   try {
     await client.connect();

@@ -2,60 +2,58 @@ require('dotenv').config();
 const { Client } = require('pg');
 const fs = require('fs');
 const path = require('path');
+const { pgConfig } = require('../database');
 
 async function initDatabase() {
-  const host = process.env.DB_HOST || 'localhost';
-  const port = parseInt(process.env.DB_PORT || '5432', 10);
-  const user = process.env.DB_USER || 'postgres';
-  const password = process.env.DB_PASSWORD || '';
-  const targetDb = process.env.DB_NAME || 'webgis_digitasi';
+  let targetClient;
+  const targetDb = process.env.DATABASE_URL ? 'Cloud Database' : (process.env.DB_NAME || 'webgis_digitasi');
 
-  console.log(`[1/3] Menghubungkan ke PostgreSQL di ${host}:${port} sebagai user '${user}'...`);
+  if (process.env.DATABASE_URL) {
+    console.log('[1/2] Menggunakan DATABASE_URL (Cloud PostgreSQL)...');
+    targetClient = new Client(pgConfig);
+  } else {
+    const host = process.env.DB_HOST || 'localhost';
+    const port = parseInt(process.env.DB_PORT || '5432', 10);
+    const user = process.env.DB_USER || 'postgres';
+    const password = process.env.DB_PASSWORD || '';
 
-  // 1. Hubungkan ke database default 'postgres' untuk mengecek / membuat targetDb
-  const defaultClient = new Client({
-    host,
-    port,
-    database: 'postgres',
-    user,
-    password,
-  });
+    console.log(`[1/3] Menghubungkan ke PostgreSQL di ${host}:${port} sebagai user '${user}'...`);
 
-  try {
-    await defaultClient.connect();
-    console.log('✓ Terhubung ke PostgreSQL server.');
+    const defaultClient = new Client({
+      host,
+      port,
+      database: 'postgres',
+      user,
+      password,
+    });
 
-    // Cek apakah database target sudah ada
-    const checkDbRes = await defaultClient.query(
-      `SELECT 1 FROM pg_database WHERE datname = $1;`,
-      [targetDb]
-    );
+    try {
+      await defaultClient.connect();
+      console.log('✓ Terhubung ke PostgreSQL server.');
 
-    if (checkDbRes.rows.length === 0) {
-      console.log(`Database '${targetDb}' belum ada, sedang membuat database...`);
-      // CREATE DATABASE tidak bisa dipanggil dengan parameterized query
-      await defaultClient.query(`CREATE DATABASE "${targetDb}";`);
-      console.log(`✓ Database '${targetDb}' berhasil dibuat.`);
-    } else {
-      console.log(`✓ Database '${targetDb}' sudah ada.`);
+      const checkDbRes = await defaultClient.query(
+        `SELECT 1 FROM pg_database WHERE datname = $1;`,
+        [targetDb]
+      );
+
+      if (checkDbRes.rows.length === 0) {
+        console.log(`Database '${targetDb}' belum ada, sedang membuat database...`);
+        await defaultClient.query(`CREATE DATABASE "${targetDb}";`);
+        console.log(`✓ Database '${targetDb}' berhasil dibuat.`);
+      } else {
+        console.log(`✓ Database '${targetDb}' sudah ada.`);
+      }
+    } catch (err) {
+      console.error('✗ Gagal menghubungkan ke PostgreSQL server:', err.message);
+      console.error('\nTips: Periksa apakah password di file .env sudah sesuai.');
+      process.exit(1);
+    } finally {
+      await defaultClient.end();
     }
-  } catch (err) {
-    console.error('✗ Gagal menghubungkan ke PostgreSQL server:', err.message);
-    console.error('\nTips: Periksa apakah password di file .env sudah sesuai.');
-    process.exit(1);
-  } finally {
-    await defaultClient.end();
-  }
 
-  // 2. Hubungkan ke targetDb untuk menjalankan schema.sql
-  console.log(`\n[2/3] Menghubungkan ke database '${targetDb}'...`);
-  const targetClient = new Client({
-    host,
-    port,
-    database: targetDb,
-    user,
-    password,
-  });
+    console.log(`\n[2/3] Menghubungkan ke database '${targetDb}'...`);
+    targetClient = new Client(pgConfig);
+  }
 
   try {
     await targetClient.connect();
