@@ -336,10 +336,14 @@ app.delete('/api/features/:layer/:id', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`===============================================`);
-  console.log(`🚀 WebGIS Digitasi Server aktif di port ${PORT}`);
-  console.log(`🌐 Buka di browser: http://localhost:${PORT}`);
-  console.log(`===============================================`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`===============================================`);
+    console.log(`🚀 WebGIS Digitasi Server aktif di port ${PORT}`);
+    console.log(`🌐 Buka di browser: http://localhost:${PORT}`);
+    console.log(`===============================================`);
+  });
+}
+
+module.exports = app;
 
