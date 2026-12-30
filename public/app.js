@@ -59,6 +59,26 @@ function initMap() {
     attribution: '© CartoDB',
   });
 
+  const cartoDark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 20,
+    attribution: '© CartoDB',
+  });
+
+  const googleStreets = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    maxZoom: 21,
+    attribution: '© Google Maps',
+  });
+
+  const googleHybrid = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+    maxZoom: 21,
+    attribution: '© Google Satellite Hybrid',
+  });
+
+  const openTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    maxZoom: 17,
+    attribution: '© OpenTopoMap (CC-BY-SA)',
+  });
+
   // Default basemap: OpenStreetMap
   osm.addTo(map);
 
@@ -70,7 +90,7 @@ function initMap() {
 
   layerGaris = L.geoJSON(null, {
     style: {
-      color: '#f59e0b',
+      color: '#8b5cf6',
       weight: 4,
       opacity: 0.9,
     },
@@ -79,10 +99,10 @@ function initMap() {
 
   layerPoligon = L.geoJSON(null, {
     style: {
-      color: '#10b981',
+      color: '#059669',
       weight: 2.5,
       opacity: 0.9,
-      fillColor: '#10b981',
+      fillColor: '#34d399',
       fillOpacity: 0.35,
     },
     onEachFeature: bindFeaturePopup,
@@ -91,8 +111,12 @@ function initMap() {
   // Grouped Layer Control (Basemap + Overlay Digitasi PostGIS)
   const baseMaps = {
     'OpenStreetMap (Standar)': osm,
-    'Satelit (Esri World Imagery)': esriSatellite,
+    'Google Maps (Jalan)': googleStreets,
+    'Google Satelit (Hybrid)': googleHybrid,
+    'Esri World Imagery (Satelit)': esriSatellite,
+    'OpenTopoMap (Topografi)': openTopo,
     'CartoDB Positron (Terang)': cartoLight,
+    'CartoDB Dark Matter (Gelap)': cartoDark,
   };
 
   const groupedOverlays = {
@@ -144,9 +168,14 @@ function initMap() {
     symbolHeight: 20,
     opacity: 0.95,
     legends: [
-      { label: 'Digitasi Titik (PostGIS)', type: 'circle', radius: 6, color: '#ffffff', fillColor: '#531c1cff', fillOpacity: 0.9, weight: 2 },
-      { label: 'Digitasi Garis (PostGIS)', type: 'polyline', color: '#f59e0b', weight: 3 },
-      { label: 'Digitasi Poligon (PostGIS)', type: 'rectangle', color: '#10b981', fillColor: '#10b981', fillOpacity: 0.35, weight: 2 },
+      // Titik: ikon pin marker location
+      { label: 'Digitasi Titik (PostGIS)', type: 'image', url: 'images/Marker-1.png' },
+
+      // Garis: color = warna garis
+      { label: 'Digitasi Garis (PostGIS)', type: 'polyline', color: '#32186eff', weight: 3 },
+
+      // Poligon: color = garis tepi, fillColor = warna isi area
+      { label: 'Digitasi Poligon (PostGIS)', type: 'rectangle', color: '#059669', fillColor: '#8accb4ff', fillOpacity: 0.35, weight: 2 },
     ],
   }).addTo(map);
 
@@ -180,14 +209,7 @@ function initMap() {
 
 // Custom Marker Titik
 function createPointMarker(feature, latlng) {
-  return L.circleMarker(latlng, {
-    radius: 7,
-    fillColor: '#ef4444',
-    color: '#ffffff',
-    weight: 2,
-    opacity: 1,
-    fillOpacity: 0.9,
-  });
+  return L.marker(latlng, { icon: customMarkerIcon });
 }
 
 // Binding Popup & Info Objek

@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="plugins/leaflet/leaflet.legend.css" />
 
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
@@ -55,6 +55,7 @@
           <li><a href="#fakta" class="nav-link">Statistik</a></li>
           <li><a href="#galeri" class="nav-link">Galeri Survei</a></li>
           <li><a href="#tentang" class="nav-link">Tentang</a></li>
+          <li><a href="#profile" class="nav-link">Profile</a></li>
         </ul>
       </nav>
 
@@ -94,23 +95,35 @@
               <i class="fa-solid fa-images"></i> Lihat 13 Lokasi Survei
             </a>
           </div>
+          <div class="hero-highlights">
+            <span><i class="fa-solid fa-layer-group"></i> Titik, Garis & Poligon</span>
+            <span><i class="fa-solid fa-database"></i> PostGIS Spatial DB</span>
+            <span><i class="fa-solid fa-desktop"></i> Sinkron QGIS Desktop</span>
+          </div>
         </div>
 
         <div class="hero-visual">
           <div class="hero-card-stack">
-            <div class="hero-preview-card main-preview">
-              <img src="/uploads/survey/alun_alun_depok.jpg" alt="Alun-Alun Kota Depok">
+            <div class="hero-preview-card main-preview" onclick="focusSurveyLocation('Alun-Alun')">
+              <div class="preview-image-wrap">
+                <img src="/uploads/survey/alun_alun_depok.jpg" alt="Alun-Alun Kota Depok">
+                <span class="preview-coord-badge">
+                  <i class="fa-solid fa-crosshairs"></i> -6.389838, 106.752294
+                </span>
+              </div>
               <div class="preview-caption">
-                <span class="preview-tag">Titik Survei #01</span>
+                <span class="preview-tag"><i class="fa-solid fa-camera"></i> Lokasi Survei Unggulan #01</span>
                 <strong>Taman Alun-Alun & Hutan Kota Depok</strong>
-                <small><i class="fa-solid fa-location-dot"></i> -6.389838, 106.752294</small>
+                <small>Jl. Ali Andong No.17, Bojongsari Lama • Klik untuk lihat di peta</small>
               </div>
             </div>
             <div class="hero-floating-stat">
-              <i class="fa-solid fa-database"></i>
+              <div class="floating-icon">
+                <i class="fa-solid fa-database"></i>
+              </div>
               <div>
                 <strong id="hero-total-count">0</strong>
-                <span>Objek Tersimpan di PostGIS</span>
+                <span>Objek Spasial PostGIS</span>
               </div>
             </div>
           </div>
@@ -379,6 +392,70 @@
     </div>
   </section>
 
+  <!-- ================= PROFILE PENULIS / PENGEMBANG ================= -->
+  <section id="profile" class="profile-section">
+    <div class="section-container">
+      <div class="titlepage">
+        <h2>Profile <strong class="accent-teal">Tim Pengembang</strong></h2>
+        <span>Identitas penyusun proyek WebGIS Digitasi Spasial Kecamatan Bojongsari, Kota Depok.</span>
+      </div>
+
+      <div class="profile-grid">
+        <div class="profile-card">
+          <div class="profile-avatar">
+            <i class="fa-solid fa-user-astronaut"></i>
+          </div>
+          <div class="profile-info">
+            <span class="profile-role">WebGIS Developer & Surveyor Lapangan</span>
+            <h3>Muhammad Naufal Yasri</h3>
+            <p class="profile-meta">
+              <span><i class="fa-solid fa-id-card"></i> NIM: 11220930000091</span>
+              <span><i class="fa-solid fa-graduation-cap"></i> APSIG (Semester 7)</span>
+              <span><i class="fa-solid fa-location-dot"></i> Kec. Bojongsari, Kota Depok</span>
+            </p>
+            <p class="profile-bio">
+              Mengembangkan sistem digitasi spasial berbasis web yang terhubung langsung dengan PostgreSQL/PostGIS dan QGIS Desktop untuk memetakan fasilitas publik hasil survei lapangan.
+            </p>
+            <div class="profile-actions">
+              <a href="https://github.com/NaufalYasri/web_GIS" target="_blank" rel="noopener noreferrer" class="btn-mind-primary">
+                <i class="fa-brands fa-github"></i> Repository GitHub
+              </a>
+              <a href="#workspace" class="btn-profile-outline">
+                <i class="fa-solid fa-map"></i> Buka Peta Digitasi
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card">
+          <div class="profile-avatar">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+          <div class="profile-info">
+            <span class="profile-role">GIS Analyst & Surveyor Lapangan</span>
+            <h3>Torik Abu Hanifah</h3>
+            <p class="profile-meta">
+              <span><i class="fa-solid fa-id-card"></i> NIM: 11220930000130</span>
+              <span><i class="fa-solid fa-graduation-cap"></i> APSIG (Semester 7)</span>
+              <span><i class="fa-solid fa-location-dot"></i> Kec. Bojongsari, Kota Depok</span>
+            </p>
+            <p class="profile-bio">
+              Berperan dalam pengumpulan data koordinat survei lapangan, verifikasi objek spasial, serta integrasi dan analisis layer digitasi pada QGIS Desktop.
+            </p>
+            <div class="profile-actions">
+              <a href="https://github.com/NaufalYasri/web_GIS" target="_blank" rel="noopener noreferrer" class="btn-mind-primary">
+                <i class="fa-brands fa-github"></i> Repository GitHub
+              </a>
+              <a href="#workspace" class="btn-profile-outline">
+                <i class="fa-solid fa-map"></i> Buka Peta Digitasi
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= FOOTER (Gaya Footer Mind) ================= -->
   <footer class="mind-footer">
     <div class="section-container footer-grid">
@@ -397,6 +474,7 @@
           <li><a href="#workspace">Peta Digitasi</a></li>
           <li><a href="#fakta">Statistik Spasial</a></li>
           <li><a href="#galeri">Galeri Survei</a></li>
+          <li><a href="#profile">Profile</a></li>
         </ul>
       </div>
 
@@ -572,7 +650,7 @@
   <script src="plugins/leaflet/leaflet.legend.js"></script>
 
   <!-- App JS -->
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 
 </html>

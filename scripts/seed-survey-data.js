@@ -203,13 +203,17 @@ async function seedData() {
     // 1. Insert Titik Hasil Survei (13 Titik)
     console.log('\n[1/3] Memasukkan 13 titik survei lapangan Kecamatan Bojongsari...');
     for (const pt of surveyPoints) {
+      const exists = await client.query('SELECT 1 FROM digitasi_titik WHERE nama = $1 LIMIT 1;', [pt.nama]);
+      if (exists.rows.length > 0) {
+        console.log(`  = [Titik] ${pt.nama} (sudah ada, dilewati)`);
+        continue;
+      }
       await client.query(`
         INSERT INTO digitasi_titik (nama, kategori, keterangan, foto, geom)
         VALUES (
           $1, $2, $3, $4,
           ST_SetSRID(ST_MakePoint($5, $6), 4326)
-        )
-        ON CONFLICT DO NOTHING;
+        );
       `, [pt.nama, pt.kategori, pt.keterangan, pt.foto, pt.lng, pt.lat]);
       console.log(`  + [Titik] ${pt.nama} (${pt.lat}, ${pt.lng})`);
     }
@@ -217,6 +221,11 @@ async function seedData() {
     // 2. Insert Garis Jalan (3 LineStrings)
     console.log('\n[2/3] Memasukkan garis jalan penghubung Bojongsari...');
     for (const ln of sampleLines) {
+      const exists = await client.query('SELECT 1 FROM digitasi_garis WHERE nama = $1 LIMIT 1;', [ln.nama]);
+      if (exists.rows.length > 0) {
+        console.log(`  = [Garis] ${ln.nama} (sudah ada, dilewati)`);
+        continue;
+      }
       const geojsonStr = JSON.stringify({
         type: 'LineString',
         coordinates: ln.coords
@@ -235,6 +244,11 @@ async function seedData() {
     // 3. Insert Poligon Tapak Kawasan (3 Polygons)
     console.log('\n[3/3] Memasukkan poligon tapak kawasan fasilitas Bojongsari...');
     for (const pg of samplePolygons) {
+      const exists = await client.query('SELECT 1 FROM digitasi_poligon WHERE nama = $1 LIMIT 1;', [pg.nama]);
+      if (exists.rows.length > 0) {
+        console.log(`  = [Poligon] ${pg.nama} (sudah ada, dilewati)`);
+        continue;
+      }
       const geojsonStr = JSON.stringify({
         type: 'Polygon',
         coordinates: pg.coords
